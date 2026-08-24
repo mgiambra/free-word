@@ -1,0 +1,20 @@
+{
+  "name": "free-word",
+  "version": "1.0.0",
+  "description": "Ultra-lightweight, zero-bloat, instantaneous document display",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "pdfjs-dist": "^4.10.38",
+    "marked": "^15.0.7",
+    "mammoth": "^1.9.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.2",
+    "vite": "^6.2.0"
+  }
+}
