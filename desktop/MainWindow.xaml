@@ -35,12 +35,12 @@
                     <Ellipse Width="3" Height="3" Fill="#3e424c"/>
                 </StackPanel>
 
-                <!-- Center Gold "Free Word" Title (Starter Bar Only) -->
+                <!-- Center Gold "FREE WORD" Title (Starter Bar Only) -->
                 <TextBlock Grid.Column="1"
                            x:Name="StarterBrandTitle"
-                           Text="Free Word"
-                           FontFamily="Century Gothic, Century, sans-serif"
-                           FontSize="11.5"
+                           Text="FREE WORD"
+                           FontFamily="Century, Century Schoolbook, Georgia, serif"
+                           FontSize="10"
                            FontWeight="SemiBold"
                            Foreground="#d4af37"
                            HorizontalAlignment="Center"
