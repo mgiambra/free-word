@@ -100,6 +100,9 @@ public partial class MainWindow : Window
             string message = e.TryGetWebMessageAsString();
             if (message == "window-expand")
             {
+                // Hide starter brand title in reader mode
+                StarterBrandTitle.Visibility = Visibility.Collapsed;
+
                 // Authentic portrait paper proportions (Letter/A4 ratio) with thin all-black top bar
                 double targetHeight = Math.Min(SystemParameters.WorkArea.Height - 60, 980);
                 double targetWidth = Math.Round(targetHeight / 1.33);
@@ -111,6 +114,9 @@ public partial class MainWindow : Window
             }
             else if (message == "window-collapse")
             {
+                // Restore starter brand title in starter square mode
+                StarterBrandTitle.Visibility = Visibility.Visible;
+
                 // Return to perfectly calibrated square mode
                 Width = 258;
                 Height = 286;
