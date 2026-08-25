@@ -19,10 +19,87 @@ public partial class MainWindow : Window
     private const int WM_NCLBUTTONDOWN = 0xA1;
     private const int HTCAPTION = 0x2;
 
+    private const int WM_NCHITTEST = 0x0084;
+    private const int HTLEFT = 10;
+    private const int HTRIGHT = 11;
+    private const int HTTOP = 12;
+    private const int HTTOPLEFT = 13;
+    private const int HTTOPRIGHT = 14;
+    private const int HTBOTTOM = 15;
+    private const int HTBOTTOMLEFT = 16;
+    private const int HTBOTTOMRIGHT = 17;
+
     public MainWindow()
     {
         InitializeComponent();
         Loaded += MainWindow_Loaded;
+    }
+
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        var source = PresentationSource.FromVisual(this) as HwndSource;
+        source?.AddHook(WndProc);
+    }
+
+    private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (msg == WM_NCHITTEST && WindowState == WindowState.Normal)
+        {
+            int p = lParam.ToInt32();
+            short screenX = (short)(p & 0xFFFF);
+            short screenY = (short)((p >> 16) & 0xFFFF);
+            Point pt = PointFromScreen(new Point(screenX, screenY));
+
+            const double border = 8.0;
+
+            bool isLeft = pt.X <= border;
+            bool isRight = pt.X >= ActualWidth - border;
+            bool isTop = pt.Y <= border;
+            bool isBottom = pt.Y >= ActualHeight - border;
+
+            if (isTop && isLeft)
+            {
+                handled = true;
+                return new IntPtr(HTTOPLEFT);
+            }
+            if (isTop && isRight)
+            {
+                handled = true;
+                return new IntPtr(HTTOPRIGHT);
+            }
+            if (isBottom && isLeft)
+            {
+                handled = true;
+                return new IntPtr(HTBOTTOMLEFT);
+            }
+            if (isBottom && isRight)
+            {
+                handled = true;
+                return new IntPtr(HTBOTTOMRIGHT);
+            }
+            if (isLeft)
+            {
+                handled = true;
+                return new IntPtr(HTLEFT);
+            }
+            if (isRight)
+            {
+                handled = true;
+                return new IntPtr(HTRIGHT);
+            }
+            if (isBottom)
+            {
+                handled = true;
+                return new IntPtr(HTBOTTOM);
+            }
+            if (isTop)
+            {
+                handled = true;
+                return new IntPtr(HTTOP);
+            }
+        }
+        return IntPtr.Zero;
     }
 
     private void NativeDrag()
