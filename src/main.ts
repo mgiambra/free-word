@@ -5,7 +5,6 @@ const squareDropzone = document.getElementById('square-dropzone') as HTMLElement
 const fileInput = document.getElementById('file-input') as HTMLInputElement;
 const viewerContainer = document.getElementById('viewer-container') as HTMLElement;
 const documentViewport = document.getElementById('document-viewport') as HTMLElement;
-const closeBtn = document.getElementById('close-btn') as HTMLButtonElement;
 const speedBadge = document.getElementById('speed-badge') as HTMLElement;
 
 let currentRendererCleanup: (() => void) | null = null;
@@ -119,8 +118,6 @@ window.addEventListener('keydown', (e: KeyboardEvent) => {
     }
   }
 });
-
-closeBtn.addEventListener('click', closeDocument);
 
 // Open / Process Document (Single Document mode)
 async function handleFile(file: File) {

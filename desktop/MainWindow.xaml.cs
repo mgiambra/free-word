@@ -100,11 +100,7 @@ public partial class MainWindow : Window
             string message = e.TryGetWebMessageAsString();
             if (message == "window-expand")
             {
-                // Delete top banner and black box in reader mode
-                TopBannerRow.Height = new GridLength(0);
-                TopBannerBorder.Visibility = Visibility.Collapsed;
-
-                // Authentic portrait paper proportions (Letter/A4 ratio)
+                // Authentic portrait paper proportions (Letter/A4 ratio) with thin all-black top bar
                 double targetHeight = Math.Min(SystemParameters.WorkArea.Height - 60, 980);
                 double targetWidth = Math.Round(targetHeight / 1.33);
 
@@ -115,14 +111,11 @@ public partial class MainWindow : Window
             }
             else if (message == "window-collapse")
             {
-                // Restore top banner for square start mode
-                TopBannerRow.Height = new GridLength(24);
-                TopBannerBorder.Visibility = Visibility.Visible;
-
+                // Return to compact square mode
                 Width = 280;
                 Height = 280;
-                Left = (SystemParameters.PrimaryScreenWidth - Width) / 2;
-                Top = (SystemParameters.PrimaryScreenHeight - Height) / 2;
+                Left = (SystemParameters.WorkArea.Width - Width) / 2;
+                Top = (SystemParameters.WorkArea.Height - Height) / 2;
             }
             else if (message == "drag-move")
             {
@@ -136,9 +129,28 @@ public partial class MainWindow : Window
         catch { }
     }
 
-    private void Window_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    private void BtnMinimize_Click(object sender, RoutedEventArgs e)
     {
-        if (e.ButtonState == MouseButtonState.Pressed)
+        WindowState = WindowState.Minimized;
+    }
+
+    private void BtnMaximize_Click(object sender, RoutedEventArgs e)
+    {
+        WindowState = (WindowState == WindowState.Maximized) ? WindowState.Normal : WindowState.Maximized;
+    }
+
+    private void BtnClose_Click(object sender, RoutedEventArgs e)
+    {
+        Close();
+    }
+
+    private void TopBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ClickCount == 2)
+        {
+            BtnMaximize_Click(sender, e);
+        }
+        else if (e.ButtonState == MouseButtonState.Pressed)
         {
             NativeDrag();
         }
