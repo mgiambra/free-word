@@ -43,14 +43,9 @@ export class DocxRenderer {
     const result = await mammoth.convertToHtml({ arrayBuffer: bufferToRender });
     let htmlContent = result.value;
 
-    const pageDividerHtml = `
-      <div class="docx-page-divider">
-        <div class="docx-page-divider-line"></div>
-        <span class="docx-page-divider-label">Page Break</span>
-      </div>
-    `;
+    const pageDividerHtml = '<div class="docx-page-divider"></div>';
 
-    // Replace page break tokens with thin visible page break line
+    // Replace page break tokens with thin solid 1px page break line
     htmlContent = htmlContent.replace(
       /<p>\s*{{__FREEWORD_PAGE_BREAK__}}\s*<\/p>|{{__FREEWORD_PAGE_BREAK__}}/g,
       pageDividerHtml
