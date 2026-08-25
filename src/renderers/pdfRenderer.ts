@@ -29,26 +29,29 @@ export class PdfRenderer {
     this.currentDoc = pdfDoc;
     const numPages = pdfDoc.numPages;
 
-    // Get first page to compute responsive geometry
-    const firstPage = await pdfDoc.getPage(1);
-    const unscaledViewport = firstPage.getViewport({ scale: 1 });
-    
-    const targetWidth = Math.min(880, window.innerWidth - 48);
-    const scale = targetWidth / unscaledViewport.width;
-    const targetHeight = unscaledViewport.height * scale;
+    // Determine viewport container width (target comfortable 860px reading max)
+    const availableWidth = Math.max(window.innerWidth - 64, 820);
+    const maxTargetWidth = Math.min(880, availableWidth);
 
     const items: VirtualItem[] = [];
 
     for (let pageNum = 1; pageNum <= numPages; pageNum++) {
       const pageIndex = pageNum;
+      const page = await pdfDoc.getPage(pageIndex);
+      const unscaledViewport = page.getViewport({ scale: 1 });
+
+      const scale = maxTargetWidth / unscaledViewport.width;
+      const targetWidth = Math.round(unscaledViewport.width * scale);
+      const targetHeight = Math.round(unscaledViewport.height * scale);
+
       items.push({
         id: pageIndex,
         width: targetWidth,
         height: targetHeight,
         render: async (wrapper: HTMLElement) => {
           if (!this.currentDoc) return;
-          const page = await this.currentDoc.getPage(pageIndex);
-          const viewport = page.getViewport({ scale });
+          const pageObj = await this.currentDoc.getPage(pageIndex);
+          const viewport = pageObj.getViewport({ scale });
 
           const dpr = window.devicePixelRatio || 1;
           const canvas = document.createElement('canvas');
@@ -68,7 +71,7 @@ export class PdfRenderer {
             viewport: viewport,
           };
 
-          await page.render(renderContext).promise;
+          await pageObj.render(renderContext).promise;
 
           wrapper.innerHTML = '';
           wrapper.appendChild(canvas);

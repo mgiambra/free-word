@@ -12,7 +12,7 @@
         <Grid.RowDefinitions>
             <!-- Native Top Drag Banner -->
             <RowDefinition Height="24" />
-            <!-- Main Content Area -->
+            <!-- Main Content Area with 100% uninterrupted canvas -->
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
@@ -39,8 +39,8 @@
             </Grid>
         </Border>
 
-        <!-- Main WebView Area -->
-        <Border Grid.Row="1" Margin="20,0,20,20" Background="#0d0e12" CornerRadius="8">
+        <!-- Main WebView Area (Zero margin to prevent document clipping) -->
+        <Border Grid.Row="1" Margin="0" Background="#0d0e12">
             <wv2:WebView2 Name="WebView" DefaultBackgroundColor="#0d0e12" />
         </Border>
     </Grid>

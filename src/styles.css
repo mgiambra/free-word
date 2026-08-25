@@ -233,6 +233,7 @@ html, body {
   contain: strict;
   scroll-behavior: smooth;
   user-select: text;
+  padding-top: 12px;
 }
 
 .viewer-container.hidden {
@@ -242,9 +243,9 @@ html, body {
 .document-viewport {
   position: relative;
   width: 100%;
-  max-width: 900px;
+  max-width: 920px;
   min-height: 100%;
-  padding: 32px 20px 80px 20px;
+  padding: 24px 20px 80px 20px;
   display: flex;
   flex-direction: column;
   align-items: center;
