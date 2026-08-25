@@ -104,10 +104,14 @@ public partial class MainWindow : Window
                 TopBannerRow.Height = new GridLength(0);
                 TopBannerBorder.Visibility = Visibility.Collapsed;
 
-                Width = 920;
-                Height = 850;
-                Left = (SystemParameters.PrimaryScreenWidth - Width) / 2;
-                Top = (SystemParameters.PrimaryScreenHeight - Height) / 2;
+                // Authentic portrait paper proportions (Letter/A4 ratio)
+                double targetHeight = Math.Min(SystemParameters.WorkArea.Height - 60, 980);
+                double targetWidth = Math.Round(targetHeight / 1.33);
+
+                Width = targetWidth;
+                Height = targetHeight;
+                Left = (SystemParameters.WorkArea.Width - Width) / 2;
+                Top = (SystemParameters.WorkArea.Height - Height) / 2;
             }
             else if (message == "window-collapse")
             {

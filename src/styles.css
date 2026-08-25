@@ -244,9 +244,9 @@ html, body {
 .document-viewport {
   position: relative;
   width: 100%;
-  max-width: 920px;
+  max-width: 720px;
   min-height: 100%;
-  padding: 36px 16px 80px 16px;
+  padding: 28px 12px 64px 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -291,6 +291,9 @@ html, body {
 /* Text / Markdown / Code / DOCX Document Display */
 .text-document-view {
   width: 100%;
+  max-width: 680px;
+  min-height: 880px;
+  margin: 0 auto;
   background: var(--paper-bg);
   color: var(--paper-text);
   padding: 56px 64px;

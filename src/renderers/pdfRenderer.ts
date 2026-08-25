@@ -29,9 +29,8 @@ export class PdfRenderer {
     this.currentDoc = pdfDoc;
     const numPages = pdfDoc.numPages;
 
-    // Determine viewport container width (target comfortable 860px reading max)
-    const availableWidth = Math.max(window.innerWidth - 64, 820);
-    const maxTargetWidth = Math.min(880, availableWidth);
+    // Set standard document paper target width (680px matches physical Letter/A4 sheet size)
+    const maxTargetWidth = 680;
 
     const items: VirtualItem[] = [];
 
