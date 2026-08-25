@@ -62,6 +62,8 @@ export class DocumentVirtualizer {
       wrapper.className = 'pdf-page-wrapper';
       wrapper.style.width = `${item.width}px`;
       wrapper.style.height = `${item.height}px`;
+      wrapper.style.minHeight = `${item.height}px`;
+      wrapper.style.flexShrink = '0';
       wrapper.dataset.index = String(i);
 
       // Light placeholder while not intersected
