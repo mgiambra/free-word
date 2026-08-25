@@ -8,16 +8,17 @@
         Background="#0d0e12"
         WindowStartupLocation="CenterScreen"
         MouseLeftButtonDown="Window_MouseLeftButtonDown">
-    <Grid Background="#0d0e12">
+    <Grid Background="#0d0e12" x:Name="MainGrid">
         <Grid.RowDefinitions>
-            <!-- Native Top Drag Banner -->
-            <RowDefinition Height="24" />
-            <!-- Main Content Area with 100% uninterrupted canvas -->
+            <!-- Native Top Drag Banner (Hidden in Reader Mode) -->
+            <RowDefinition Height="24" x:Name="TopBannerRow" />
+            <!-- Main Content Area -->
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
         <!-- Top Drag Banner with 3 tiny grip dots on each side -->
         <Border Grid.Row="0" 
+                x:Name="TopBannerBorder"
                 Background="#0d0e12" 
                 MouseLeftButtonDown="Window_MouseLeftButtonDown" 
                 Cursor="SizeAll" 
@@ -39,7 +40,7 @@
             </Grid>
         </Border>
 
-        <!-- Main WebView Area (Zero margin to prevent document clipping) -->
+        <!-- Main WebView Area -->
         <Border Grid.Row="1" Margin="0" Background="#0d0e12">
             <wv2:WebView2 Name="WebView" DefaultBackgroundColor="#0d0e12" />
         </Border>

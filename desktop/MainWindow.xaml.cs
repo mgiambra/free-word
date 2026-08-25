@@ -100,13 +100,21 @@ public partial class MainWindow : Window
             string message = e.TryGetWebMessageAsString();
             if (message == "window-expand")
             {
-                Width = 940;
-                Height = 860;
+                // Delete top banner and black box in reader mode
+                TopBannerRow.Height = new GridLength(0);
+                TopBannerBorder.Visibility = Visibility.Collapsed;
+
+                Width = 920;
+                Height = 850;
                 Left = (SystemParameters.PrimaryScreenWidth - Width) / 2;
                 Top = (SystemParameters.PrimaryScreenHeight - Height) / 2;
             }
             else if (message == "window-collapse")
             {
+                // Restore top banner for square start mode
+                TopBannerRow.Height = new GridLength(24);
+                TopBannerBorder.Visibility = Visibility.Visible;
+
                 Width = 280;
                 Height = 280;
                 Left = (SystemParameters.PrimaryScreenWidth - Width) / 2;
