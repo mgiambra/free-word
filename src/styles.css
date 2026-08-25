@@ -29,17 +29,19 @@ html, body {
   user-select: none;
 }
 
-/* Minimalist Landing View */
+/* Minimalist Landing View - Draggable Desktop Region */
 .empty-state {
   width: 100%;
   height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
+  -webkit-app-region: drag;
 }
 
 /* Dark Gray Square Container */
 .square-container {
+  -webkit-app-region: no-drag;
   --mouse-x: 50%;
   --mouse-y: 50%;
   position: relative;

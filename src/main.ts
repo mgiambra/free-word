@@ -12,6 +12,16 @@ let currentRendererCleanup: (() => void) | null = null;
 let badgeTimer: number | null = null;
 
 // Speed indicator toast
+declare global {
+  interface Window {
+    electronAPI?: {
+      expandWindow: () => void;
+      collapseWindow: () => void;
+      closeWindow: () => void;
+    };
+  }
+}
+
 function showSpeed(ms: number) {
   if (badgeTimer) clearTimeout(badgeTimer);
   speedBadge.textContent = `⚡ Opened in ${ms.toFixed(1)}ms`;
@@ -27,6 +37,7 @@ function openViewer() {
   viewerContainer.classList.remove('hidden');
   document.body.classList.add('viewer-active');
   viewerContainer.scrollTop = 0;
+  window.electronAPI?.expandWindow();
 }
 
 // Close document and return to square
@@ -40,6 +51,7 @@ export function closeDocument() {
   document.body.classList.remove('viewer-active');
   emptyState.style.display = 'flex';
   fileInput.value = '';
+  window.electronAPI?.collapseWindow();
 }
 
 // Click square to trigger file dialog
