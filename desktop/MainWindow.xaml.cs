@@ -45,14 +45,40 @@ public partial class MainWindow : Window
         BottomRight = 8
     }
 
+    private string? _initialFilePath = null;
+
     public MainWindow()
     {
         InitializeComponent();
         WindowStartupLocation = WindowStartupLocation.Manual;
-        Left = (SystemParameters.WorkArea.Width - 280) / 2;
-        Top = (SystemParameters.WorkArea.Height - 308) / 2;
-        _starterLeft = Left;
-        _starterTop = Top;
+
+        var args = Environment.GetCommandLineArgs();
+        if (args.Length > 1 && File.Exists(args[1]))
+        {
+            _initialFilePath = Path.GetFullPath(args[1]);
+            _isReaderActive = true;
+
+            // Direct launch into reader proportions
+            StarterBrandTitle.Visibility = Visibility.Collapsed;
+            ContentBorder.Padding = new Thickness(6, 0, 6, 6);
+            ContentBorder.Cursor = Cursors.Arrow;
+
+            double targetHeight = Math.Min(SystemParameters.WorkArea.Height - 50, 1020);
+            double targetWidth = Math.Round(targetHeight / 1.28);
+
+            Width = targetWidth;
+            Height = targetHeight;
+            Left = (SystemParameters.WorkArea.Width - Width) / 2;
+            Top = (SystemParameters.WorkArea.Height - Height) / 2;
+        }
+        else
+        {
+            Left = (SystemParameters.WorkArea.Width - 280) / 2;
+            Top = (SystemParameters.WorkArea.Height - 308) / 2;
+            _starterLeft = Left;
+            _starterTop = Top;
+        }
+
         Loaded += MainWindow_Loaded;
     }
 
@@ -195,6 +221,24 @@ public partial class MainWindow : Window
                 WebView.CoreWebView2.Navigate("http://localhost:3000");
             }
         }
+
+        WebView.NavigationCompleted += async (s, e) =>
+        {
+            if (!string.IsNullOrEmpty(_initialFilePath) && File.Exists(_initialFilePath))
+            {
+                try
+                {
+                    byte[] fileBytes = await File.ReadAllBytesAsync(_initialFilePath);
+                    string base64 = Convert.ToBase64String(fileBytes);
+                    string fileName = Path.GetFileName(_initialFilePath).Replace("'", "\\'").Replace("\"", "\\\"");
+
+                    WebView.ZoomFactor = 1.2;
+                    string js = $"window.openFileDirect && window.openFileDirect('{base64}', '{fileName}');";
+                    await WebView.CoreWebView2.ExecuteScriptAsync(js);
+                }
+                catch { }
+            }
+        };
 
         WebView.CoreWebView2.WebMessageReceived += CoreWebView2_WebMessageReceived;
     }

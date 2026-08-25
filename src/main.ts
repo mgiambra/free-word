@@ -62,6 +62,23 @@ export function closeDocument() {
 
 (window as any).closeDocument = closeDocument;
 
+// Expose direct file opening from native OS
+export async function openFileDirect(base64Data: string, fileName: string) {
+  try {
+    const binaryString = atob(base64Data);
+    const bytes = new Uint8Array(binaryString.length);
+    for (let i = 0; i < binaryString.length; i++) {
+      bytes[i] = binaryString.charCodeAt(i);
+    }
+    const file = new File([bytes], fileName);
+    await handleFile(file);
+  } catch (err) {
+    console.error('Failed to open file direct:', err);
+  }
+}
+
+(window as any).openFileDirect = openFileDirect;
+
 // Border dragging handler
 emptyState.addEventListener('mousedown', (e: MouseEvent) => {
   if (e.target === emptyState) {
