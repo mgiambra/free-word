@@ -85,10 +85,24 @@ public partial class MainWindow : Window
             }
             else if (message == "window-collapse")
             {
-                Width = 380;
-                Height = 380;
+                Width = 230;
+                Height = 230;
                 Left = (SystemParameters.PrimaryScreenWidth - Width) / 2;
                 Top = (SystemParameters.PrimaryScreenHeight - Height) / 2;
+            }
+            else if (message == "drag-move")
+            {
+                Dispatcher.Invoke(() =>
+                {
+                    try
+                    {
+                        if (Mouse.LeftButton == MouseButtonState.Pressed)
+                        {
+                            DragMove();
+                        }
+                    }
+                    catch { }
+                });
             }
             else if (message == "window-close")
             {

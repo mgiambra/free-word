@@ -61,6 +61,13 @@ export function closeDocument() {
   window.chrome?.webview?.postMessage('window-collapse');
 }
 
+// Border dragging handler
+emptyState.addEventListener('mousedown', (e: MouseEvent) => {
+  if (e.target === emptyState) {
+    window.chrome?.webview?.postMessage('drag-move');
+  }
+});
+
 // Click square to trigger file dialog
 squareDropzone.addEventListener('click', () => {
   fileInput.click();

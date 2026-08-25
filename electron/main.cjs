@@ -5,10 +5,10 @@ let mainWindow = null;
 
 function createWindow() {
   mainWindow = new BrowserWindow({
-    width: 380,
-    height: 380,
-    minWidth: 320,
-    minHeight: 320,
+    width: 230,
+    height: 230,
+    minWidth: 200,
+    minHeight: 200,
     frame: false,
     transparent: false,
     backgroundColor: '#0d0e12',
@@ -43,7 +43,7 @@ function createWindow() {
 
   ipcMain.on('window-collapse', () => {
     if (!mainWindow) return;
-    mainWindow.setSize(380, 380, true);
+    mainWindow.setSize(230, 230, true);
     mainWindow.center();
   });
 

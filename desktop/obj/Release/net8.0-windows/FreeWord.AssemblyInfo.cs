@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("FreeWord")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+21b300bd9351a714145bf2f69743240c639c4850")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c42e67dc047daac0db2d44e48312ceb406e72e11")]
 [assembly: System.Reflection.AssemblyProductAttribute("FreeWord")]
 [assembly: System.Reflection.AssemblyTitleAttribute("FreeWord")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
