@@ -296,13 +296,16 @@ body.viewer-active {
   min-height: 880px;
   margin: 0 auto 32px auto;
   background: #ffffff;
-  color: #111827;
+  color: #000000;
   padding: 56px 64px 80px 64px;
   border: 1px solid rgba(0, 0, 0, 0.12);
   border-radius: 4px;
   box-shadow: 0 10px 35px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.2);
-  line-height: 1.6;
+  line-height: 1.55;
   font-size: 14.5px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Calibri", Roboto, Arial, sans-serif;
+  text-rendering: geometricPrecision;
+  -webkit-font-smoothing: antialiased;
   word-wrap: break-word;
   contain: content;
   box-sizing: border-box;
@@ -324,14 +327,16 @@ body.viewer-active {
 }
 
 .text-document-view h1, .text-document-view h2, .text-document-view h3 {
-  margin-top: 1.3em;
-  margin-bottom: 0.6em;
+  margin-top: 1.2em;
+  margin-bottom: 0.5em;
   line-height: 1.25;
-  color: #111827;
+  color: #000000;
+  font-weight: 700;
 }
 
 .text-document-view p {
-  margin-bottom: 1.1em;
+  margin-bottom: 1em;
+  color: #000000;
 }
 
 .text-document-view pre {

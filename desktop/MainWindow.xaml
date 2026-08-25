@@ -7,7 +7,14 @@
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"
+        ResizeMode="CanResize"
         WindowStartupLocation="CenterScreen">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="0"
+                      ResizeBorderThickness="6"
+                      GlassFrameThickness="0"
+                      CornerRadius="0" />
+    </WindowChrome.WindowChrome>
     <Grid Background="#000000" x:Name="MainGrid">
         <Grid.RowDefinitions>
             <!-- Thin All-Black Top Bar (28px) -->
