@@ -16,17 +16,26 @@ public partial class MainWindow : Window
 
     private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
     {
-        // Find dist folder
+        // Find dist folder across possible locations
         string baseDir = AppDomain.CurrentDomain.BaseDirectory;
-        string distPath = Path.Combine(baseDir, "dist");
-        
-        if (!Directory.Exists(distPath))
+        string[] possiblePaths = new[]
         {
-            // Search in parent directories if running in dev
-            string parentDist = Path.GetFullPath(Path.Combine(baseDir, "..", "..", "..", "dist"));
-            if (Directory.Exists(parentDist))
+            Path.Combine(baseDir, "dist"),
+            Path.Combine(baseDir, "Free Word", "dist"),
+            Path.Combine(baseDir, "..", "dist"),
+            Path.Combine(baseDir, "..", "Free Word", "dist"),
+            Path.Combine(baseDir, "..", "..", "..", "dist"),
+            @"D:\Projects\Free Word\Free Word\dist",
+            @"D:\Projects\Free Word\dist"
+        };
+
+        string distPath = "";
+        foreach (var p in possiblePaths)
+        {
+            if (Directory.Exists(p) && File.Exists(Path.Combine(p, "index.html")))
             {
-                distPath = parentDist;
+                distPath = Path.GetFullPath(p);
+                break;
             }
         }
 
@@ -37,7 +46,7 @@ public partial class MainWindow : Window
         WebView.CoreWebView2.Settings.AreDevToolsEnabled = false;
         WebView.CoreWebView2.Settings.AreDefaultContextMenusEnabled = false;
 
-        if (Directory.Exists(distPath))
+        if (!string.IsNullOrEmpty(distPath))
         {
             WebView.CoreWebView2.SetVirtualHostNameToFolderMapping(
                 "app.freeword.local",
@@ -48,7 +57,15 @@ public partial class MainWindow : Window
         }
         else
         {
-            WebView.CoreWebView2.Navigate("http://localhost:3000");
+            string htmlPath = @"D:\Projects\Free Word\Free Word\dist\index.html";
+            if (File.Exists(htmlPath))
+            {
+                WebView.CoreWebView2.Navigate(new Uri(htmlPath).AbsoluteUri);
+            }
+            else
+            {
+                WebView.CoreWebView2.Navigate("http://localhost:3000");
+            }
         }
 
         WebView.CoreWebView2.WebMessageReceived += CoreWebView2_WebMessageReceived;
