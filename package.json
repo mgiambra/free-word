@@ -1,15 +1,10 @@
 {
   "name": "free-word",
   "version": "1.0.0",
-  "description": "Ultra-lightweight, zero-bloat, instantaneous document display",
+  "description": "Ultra-lightweight instantaneous document display Windows app",
   "type": "module",
-  "main": "electron/main.cjs",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc && vite build",
-    "preview": "vite preview",
-    "desktop": "electron .",
-    "start": "tsc && vite build && electron ."
+    "build": "tsc && vite build"
   },
   "dependencies": {
     "mammoth": "^1.9.0",
@@ -17,7 +12,6 @@
     "pdfjs-dist": "^4.10.38"
   },
   "devDependencies": {
-    "electron": "^43.4.1",
     "typescript": "^5.8.2",
     "vite": "^6.2.0"
   }

@@ -1,4 +1,10 @@
-node_modules
-dist
+node_modules/
+dist/
+*.WebView2/
+desktop/bin/
+desktop/obj/
+bin/
+obj/
+*.user
+*.suo
 .DS_Store
-*.local
