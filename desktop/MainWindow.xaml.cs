@@ -138,7 +138,9 @@ public partial class MainWindow : Window
             }
         }
 
-        var env = await CoreWebView2Environment.CreateAsync();
+        string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        string userDataFolder = Path.Combine(localAppData, "FreeWord", "WebView2_Cache");
+        var env = await CoreWebView2Environment.CreateAsync(null, userDataFolder);
         await WebView.EnsureCoreWebView2Async(env);
 
         WebView.CoreWebView2.Settings.IsStatusBarEnabled = false;
