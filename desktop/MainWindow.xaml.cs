@@ -110,8 +110,8 @@ public partial class MainWindow : Window
                 ContentBorder.Cursor = Cursors.Arrow;
 
                 // Authentic portrait paper proportions (Letter/A4 ratio) with thin all-black top bar
-                double targetHeight = Math.Min(SystemParameters.WorkArea.Height - 60, 980);
-                double targetWidth = Math.Round(targetHeight / 1.33);
+                double targetHeight = Math.Min(SystemParameters.WorkArea.Height - 50, 1020);
+                double targetWidth = Math.Round(targetHeight / 1.28);
 
                 Width = targetWidth;
                 Height = targetHeight;
