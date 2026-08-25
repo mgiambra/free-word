@@ -52,7 +52,7 @@ export class PdfRenderer {
           const pageObj = await this.currentDoc.getPage(pageIndex);
           const viewport = pageObj.getViewport({ scale });
 
-          const dpr = window.devicePixelRatio || 1;
+          const dpr = Math.max((window.devicePixelRatio || 1) * 2, 3);
           const canvas = document.createElement('canvas');
           canvas.className = 'pdf-page-canvas';
           canvas.width = Math.floor(viewport.width * dpr);
@@ -63,6 +63,8 @@ export class PdfRenderer {
           const ctx = canvas.getContext('2d', { alpha: false });
           if (!ctx) return;
 
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
           ctx.scale(dpr, dpr);
 
           const renderContext = {

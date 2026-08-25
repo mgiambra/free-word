@@ -90,8 +90,21 @@ squareDropzone.addEventListener('mousemove', (e: MouseEvent) => {
   squareDropzone.style.setProperty('--mouse-y', `${y}px`);
 });
 
-// Keyboard navigation (W / S / Arrow keys / Esc)
+// Lock zoom on starter square so it never distorts
+window.addEventListener('wheel', (e: WheelEvent) => {
+  if (e.ctrlKey && viewerContainer.classList.contains('hidden')) {
+    e.preventDefault();
+  }
+}, { passive: false });
+
+// Keyboard navigation (W / S / A / D / Arrow keys / Esc)
 window.addEventListener('keydown', (e: KeyboardEvent) => {
+  // Prevent Ctrl +/- zoom on starter square
+  if (e.ctrlKey && (e.key === '+' || e.key === '-' || e.key === '=' || e.key === '_') && viewerContainer.classList.contains('hidden')) {
+    e.preventDefault();
+    return;
+  }
+
   if (e.key === 'Escape') {
     closeDocument();
     return;
