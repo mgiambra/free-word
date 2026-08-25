@@ -5,8 +5,8 @@
         Title="Free Word" Height="308" Width="280"
         Icon="app.ico"
         WindowStyle="None"
-        AllowsTransparency="False"
-        Background="#000000"
+        AllowsTransparency="True"
+        Background="Transparent"
         WindowStartupLocation="CenterScreen">
     <Grid Background="#000000" x:Name="MainGrid">
         <Grid.RowDefinitions>
@@ -31,16 +31,16 @@
 
                 <!-- Left 3 grip dots -->
                 <StackPanel Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="14,0,0,0">
-                    <Ellipse Width="3" Height="3" Fill="#3e424c" Margin="0,0,3,0"/>
-                    <Ellipse Width="3" Height="3" Fill="#3e424c" Margin="0,0,3,0"/>
-                    <Ellipse Width="3" Height="3" Fill="#3e424c"/>
+                    <Ellipse Width="3" Height="3" Fill="#525866" Margin="0,0,3,0"/>
+                    <Ellipse Width="3" Height="3" Fill="#525866" Margin="0,0,3,0"/>
+                    <Ellipse Width="3" Height="3" Fill="#525866"/>
                 </StackPanel>
 
                 <!-- Center "FREE WORD" Title (Orange FREE & Purple WORD) -->
                 <TextBlock Grid.Column="1"
                            x:Name="StarterBrandTitle"
                            FontFamily="Century, Century Schoolbook, Georgia, serif"
-                           FontSize="10"
+                           FontSize="10.5"
                            FontWeight="SemiBold"
                            HorizontalAlignment="Center"
                            VerticalAlignment="Center"
@@ -58,7 +58,7 @@
                         <Button.Template>
                             <ControlTemplate TargetType="Button">
                                 <Border Background="{TemplateBinding Background}">
-                                    <Path Data="M 0,0 L 10,0" Stroke="#9ca3af" StrokeThickness="1.2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Path Data="M 0,0 L 10,0" Stroke="#d1d5db" StrokeThickness="1.2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <ControlTemplate.Triggers>
                                     <Trigger Property="IsMouseOver" Value="True">
@@ -74,7 +74,7 @@
                         <Button.Template>
                             <ControlTemplate TargetType="Button">
                                 <Border Background="{TemplateBinding Background}">
-                                    <Path Data="M 0,0 H 9 V 9 H 0 Z" Stroke="#9ca3af" StrokeThickness="1.2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Path Data="M 0,0 H 9 V 9 H 0 Z" Stroke="#d1d5db" StrokeThickness="1.2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <ControlTemplate.Triggers>
                                     <Trigger Property="IsMouseOver" Value="True">
@@ -90,7 +90,7 @@
                         <Button.Template>
                             <ControlTemplate TargetType="Button">
                                 <Border Background="{TemplateBinding Background}">
-                                    <Path Data="M 0,0 L 9,9 M 9,0 L 0,9" Stroke="#9ca3af" StrokeThickness="1.2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Path Data="M 0,0 L 9,9 M 9,0 L 0,9" Stroke="#d1d5db" StrokeThickness="1.2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <ControlTemplate.Triggers>
                                     <Trigger Property="IsMouseOver" Value="True">
