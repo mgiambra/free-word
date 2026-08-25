@@ -60,6 +60,8 @@ export function closeDocument() {
   window.chrome?.webview?.postMessage('window-collapse');
 }
 
+(window as any).closeDocument = closeDocument;
+
 // Border dragging handler
 emptyState.addEventListener('mousedown', (e: MouseEvent) => {
   if (e.target === emptyState) {

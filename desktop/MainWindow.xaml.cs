@@ -93,6 +93,8 @@ public partial class MainWindow : Window
         WebView.CoreWebView2.WebMessageReceived += CoreWebView2_WebMessageReceived;
     }
 
+    private bool _isReaderActive = false;
+
     private void CoreWebView2_WebMessageReceived(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
     {
         try
@@ -100,6 +102,8 @@ public partial class MainWindow : Window
             string message = e.TryGetWebMessageAsString();
             if (message == "window-expand")
             {
+                _isReaderActive = true;
+
                 // Hide starter brand title and remove border padding in reader mode
                 StarterBrandTitle.Visibility = Visibility.Collapsed;
                 ContentBorder.Padding = new Thickness(0);
@@ -116,6 +120,8 @@ public partial class MainWindow : Window
             }
             else if (message == "window-collapse")
             {
+                _isReaderActive = false;
+
                 // Restore starter brand title and native black border drag frame
                 StarterBrandTitle.Visibility = Visibility.Visible;
                 ContentBorder.Padding = new Thickness(24);
@@ -151,7 +157,16 @@ public partial class MainWindow : Window
 
     private void BtnClose_Click(object sender, RoutedEventArgs e)
     {
-        Close();
+        if (_isReaderActive)
+        {
+            // Close open document and return to starter square
+            WebView?.CoreWebView2?.ExecuteScriptAsync("window.closeDocument && window.closeDocument();");
+        }
+        else
+        {
+            // Only closing the starter square exits the application
+            Close();
+        }
     }
 
     private void TopBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
