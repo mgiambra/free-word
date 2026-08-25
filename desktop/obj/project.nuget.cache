@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "dgSpecHash": "19TDHmFq9H8=",
+  "success": true,
+  "projectFilePath": "D:\\Projects\\Free Word\\Free Word\\desktop\\FreeWord.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\mikei\\.nuget\\packages\\microsoft.net.illink.tasks\\8.0.30\\microsoft.net.illink.tasks.8.0.30.nupkg.sha512",
+    "C:\\Users\\mikei\\.nuget\\packages\\microsoft.web.webview2\\1.0.3065.39\\microsoft.web.webview2.1.0.3065.39.nupkg.sha512"
+  ],
+  "logs": []
+}

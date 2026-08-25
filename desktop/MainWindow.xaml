@@ -1,0 +1,14 @@
+<Window x:Class="FreeWord.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+        Title="Free Word" Height="380" Width="380"
+        WindowStyle="None"
+        AllowsTransparency="False"
+        Background="#0d0e12"
+        WindowStartupLocation="CenterScreen"
+        MouseLeftButtonDown="Window_MouseLeftButtonDown">
+    <Grid>
+        <wv2:WebView2 Name="WebView" DefaultBackgroundColor="#0d0e12" />
+    </Grid>
+</Window>

@@ -19,6 +19,11 @@ declare global {
       collapseWindow: () => void;
       closeWindow: () => void;
     };
+    chrome?: {
+      webview?: {
+        postMessage: (message: string) => void;
+      };
+    };
   }
 }
 
@@ -38,6 +43,7 @@ function openViewer() {
   document.body.classList.add('viewer-active');
   viewerContainer.scrollTop = 0;
   window.electronAPI?.expandWindow();
+  window.chrome?.webview?.postMessage('window-expand');
 }
 
 // Close document and return to square
@@ -52,6 +58,7 @@ export function closeDocument() {
   emptyState.style.display = 'flex';
   fileInput.value = '';
   window.electronAPI?.collapseWindow();
+  window.chrome?.webview?.postMessage('window-collapse');
 }
 
 // Click square to trigger file dialog
