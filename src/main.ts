@@ -101,20 +101,31 @@ window.addEventListener('keydown', (e: KeyboardEvent) => {
   if (!viewerContainer.classList.contains('hidden')) {
     const key = e.key.toLowerCase();
 
+    // Vertical Movement (W / S / Up / Down)
     if (key === 'w' || e.key === 'ArrowUp') {
       e.preventDefault();
       viewerContainer.scrollBy({ top: -140, behavior: 'smooth' });
     } else if (key === 's' || e.key === 'ArrowDown') {
       e.preventDefault();
       viewerContainer.scrollBy({ top: 140, behavior: 'smooth' });
-    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+    }
+    // Horizontal Movement (A / D / Left / Right when zoomed in)
+    else if (key === 'a' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      viewerContainer.scrollBy({ left: -140, behavior: 'smooth' });
+    } else if (key === 'd' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      viewerContainer.scrollBy({ left: 140, behavior: 'smooth' });
+    }
+    // Paging
+    else if (e.key === 'PageUp' || (e.key === ' ' && e.shiftKey)) {
       e.preventDefault();
       viewerContainer.scrollBy({ top: -window.innerHeight * 0.85, behavior: 'smooth' });
-    } else if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+    } else if (e.key === 'PageDown' || e.key === ' ') {
       e.preventDefault();
       viewerContainer.scrollBy({ top: window.innerHeight * 0.85, behavior: 'smooth' });
     } else if (e.key === 'Home') {
-      viewerContainer.scrollTo({ top: 0, behavior: 'smooth' });
+      viewerContainer.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
     } else if (e.key === 'End') {
       viewerContainer.scrollTo({ top: viewerContainer.scrollHeight, behavior: 'smooth' });
     }
