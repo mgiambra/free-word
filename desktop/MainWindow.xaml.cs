@@ -1,17 +1,39 @@
 using System;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Interop;
 using Microsoft.Web.WebView2.Core;
 
 namespace FreeWord;
 
 public partial class MainWindow : Window
 {
+    [DllImport("user32.dll")]
+    private static extern bool ReleaseCapture();
+
+    [DllImport("user32.dll")]
+    private static extern int SendMessage(IntPtr hWnd, int Msg, int wParam, int lParam);
+
+    private const int WM_NCLBUTTONDOWN = 0xA1;
+    private const int HTCAPTION = 0x2;
+
     public MainWindow()
     {
         InitializeComponent();
         Loaded += MainWindow_Loaded;
+    }
+
+    private void NativeDrag()
+    {
+        try
+        {
+            var helper = new WindowInteropHelper(this);
+            ReleaseCapture();
+            SendMessage(helper.Handle, WM_NCLBUTTONDOWN, HTCAPTION, 0);
+        }
+        catch { }
     }
 
     private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
@@ -78,31 +100,21 @@ public partial class MainWindow : Window
             string message = e.TryGetWebMessageAsString();
             if (message == "window-expand")
             {
-                Width = 920;
-                Height = 850;
+                Width = 940;
+                Height = 860;
                 Left = (SystemParameters.PrimaryScreenWidth - Width) / 2;
                 Top = (SystemParameters.PrimaryScreenHeight - Height) / 2;
             }
             else if (message == "window-collapse")
             {
-                Width = 230;
-                Height = 230;
+                Width = 280;
+                Height = 280;
                 Left = (SystemParameters.PrimaryScreenWidth - Width) / 2;
                 Top = (SystemParameters.PrimaryScreenHeight - Height) / 2;
             }
             else if (message == "drag-move")
             {
-                Dispatcher.Invoke(() =>
-                {
-                    try
-                    {
-                        if (Mouse.LeftButton == MouseButtonState.Pressed)
-                        {
-                            DragMove();
-                        }
-                    }
-                    catch { }
-                });
+                Dispatcher.Invoke(NativeDrag);
             }
             else if (message == "window-close")
             {
@@ -116,7 +128,7 @@ public partial class MainWindow : Window
     {
         if (e.ButtonState == MouseButtonState.Pressed)
         {
-            DragMove();
+            NativeDrag();
         }
     }
 }
