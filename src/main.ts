@@ -90,19 +90,42 @@ squareDropzone.addEventListener('mousemove', (e: MouseEvent) => {
   squareDropzone.style.setProperty('--mouse-y', `${y}px`);
 });
 
-// Lock zoom on starter square so it never distorts
+// Auto center document horizontally
+export function centerDocumentViewport() {
+  requestAnimationFrame(() => {
+    if (viewerContainer && viewerContainer.scrollWidth > viewerContainer.clientWidth) {
+      viewerContainer.scrollLeft = (viewerContainer.scrollWidth - viewerContainer.clientWidth) / 2;
+    }
+  });
+}
+
+// Lock zoom on starter square & center zoom on document view
 window.addEventListener('wheel', (e: WheelEvent) => {
-  if (e.ctrlKey && viewerContainer.classList.contains('hidden')) {
-    e.preventDefault();
+  if (e.ctrlKey) {
+    if (viewerContainer.classList.contains('hidden')) {
+      e.preventDefault();
+    } else {
+      setTimeout(centerDocumentViewport, 20);
+    }
   }
 }, { passive: false });
+
+window.addEventListener('resize', () => {
+  if (!viewerContainer.classList.contains('hidden')) {
+    centerDocumentViewport();
+  }
+});
 
 // Keyboard navigation (W / S / A / D / Arrow keys / Esc)
 window.addEventListener('keydown', (e: KeyboardEvent) => {
   // Prevent Ctrl +/- zoom on starter square
-  if (e.ctrlKey && (e.key === '+' || e.key === '-' || e.key === '=' || e.key === '_') && viewerContainer.classList.contains('hidden')) {
-    e.preventDefault();
-    return;
+  if (e.ctrlKey && (e.key === '+' || e.key === '-' || e.key === '=' || e.key === '_')) {
+    if (viewerContainer.classList.contains('hidden')) {
+      e.preventDefault();
+      return;
+    } else {
+      setTimeout(centerDocumentViewport, 50);
+    }
   }
 
   if (e.key === 'Escape') {
@@ -210,6 +233,7 @@ async function handleFile(file: File) {
       const timeTaken = renderer.renderPlainText(text);
       showSpeed(timeTaken);
     }
+    centerDocumentViewport();
   } catch (err) {
     console.error('Failed to display document:', err);
     documentViewport.innerHTML = `
