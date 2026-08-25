@@ -229,7 +229,7 @@ html, body {
   overflow-x: auto;
   display: flex;
   justify-content: center;
-  background: var(--bg-color);
+  background: #1c1e24;
   contain: strict;
   scroll-behavior: smooth;
   user-select: text;
@@ -246,31 +246,36 @@ html, body {
   width: 100%;
   max-width: 720px;
   min-height: 100%;
-  padding: 28px 12px 64px 12px;
+  padding: 24px 12px 64px 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
   contain: layout style;
 }
 
-/* PDF Page Container */
+/* PDF Page Container - Seamless Paper Flow without Black Bars */
 .pdf-page-wrapper {
   position: relative;
-  background: var(--paper-bg);
-  box-shadow: var(--paper-shadow);
-  margin-bottom: 24px;
-  border-radius: 2px;
+  background: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+  margin-bottom: 0;
   overflow: hidden;
   contain: layout paint;
   display: flex;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+}
+
+.pdf-page-wrapper:last-child {
+  border-bottom: none;
 }
 
 .pdf-page-canvas {
   display: block;
   width: 100%;
   height: 100%;
+  background: #ffffff;
 }
 
 .pdf-page-placeholder {
@@ -279,7 +284,7 @@ html, body {
   left: 0;
   width: 100%;
   height: 100%;
-  background: var(--paper-bg);
+  background: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
