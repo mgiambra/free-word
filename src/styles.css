@@ -42,15 +42,19 @@ html, body {
   background: transparent;
 }
 
-/* Dark Gray Square Container */
+/* Dark Gray Square Container - Strictly Locked to 200px x 200px */
 .square-container {
   --mouse-x: 50%;
   --mouse-y: 50%;
   position: relative;
-  width: 200px;
-  height: 200px;
-  aspect-ratio: 1 / 1;
-  flex-shrink: 0;
+  width: 200px !important;
+  height: 200px !important;
+  min-width: 200px !important;
+  max-width: 200px !important;
+  min-height: 200px !important;
+  max-height: 200px !important;
+  aspect-ratio: 1 / 1 !important;
+  flex-shrink: 0 !important;
   background-color: var(--square-bg);
   border: 1px solid var(--square-border);
   border-radius: 10px;
@@ -60,26 +64,22 @@ html, body {
   cursor: pointer;
   overflow: hidden;
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
-  transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1),
-              border-color 0.25s ease,
-              box-shadow 0.25s ease;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
   outline: none;
 }
 
 .square-container:hover,
 .square-container:focus-visible {
-  transform: translateY(-2px) scale(1.015);
   border-color: var(--square-hover-border);
   box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.1);
 }
 
 .square-container.drag-over {
-  transform: scale(1.04);
   border-color: #60a5fa;
   box-shadow: 0 0 25px rgba(96, 165, 250, 0.25);
 }
 
-/* Faint Etched Pattern in Background */
+/* Faint Etched Pattern in Background - Strictly Locked to 8px x 8px */
 .square-etch-pattern {
   position: absolute;
   inset: 0;
@@ -87,7 +87,7 @@ html, body {
   background-image: 
     linear-gradient(to right, var(--etch-line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--etch-line) 1px, transparent 1px);
-  background-size: 8px 8px;
+  background-size: 8px 8px !important;
   opacity: 0.7;
   transition: opacity 0.3s ease;
 }
@@ -97,6 +97,7 @@ html, body {
   background-image: 
     linear-gradient(to right, var(--etch-hover-line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--etch-hover-line) 1px, transparent 1px);
+  background-size: 8px 8px !important;
 }
 
 /* Reactive Inner Radial Highlight */
