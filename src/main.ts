@@ -1,26 +1,27 @@
-// Free Word: Instantaneous Document Display Entry Point
+// Free Word: Reactive Minimalist Document Display
 
 const emptyState = document.getElementById('empty-state') as HTMLElement;
-const dropZone = document.getElementById('drop-zone') as HTMLElement;
+const squareDropzone = document.getElementById('square-dropzone') as HTMLElement;
+const fileInput = document.getElementById('file-input') as HTMLInputElement;
 const viewerContainer = document.getElementById('viewer-container') as HTMLElement;
 const documentViewport = document.getElementById('document-viewport') as HTMLElement;
-const fileInput = document.getElementById('file-input') as HTMLInputElement;
 const closeBtn = document.getElementById('close-btn') as HTMLButtonElement;
 const speedBadge = document.getElementById('speed-badge') as HTMLElement;
-const sampleDemoBtn = document.getElementById('sample-demo-btn') as HTMLButtonElement;
 
 let currentRendererCleanup: (() => void) | null = null;
 let badgeTimer: number | null = null;
 
+// Speed indicator toast
 function showSpeed(ms: number) {
   if (badgeTimer) clearTimeout(badgeTimer);
-  speedBadge.textContent = `⚡ Rendered in ${ms.toFixed(1)}ms`;
+  speedBadge.textContent = `⚡ Opened in ${ms.toFixed(1)}ms`;
   speedBadge.classList.add('show');
   badgeTimer = window.setTimeout(() => {
     speedBadge.classList.remove('show');
-  }, 2200);
+  }, 2000);
 }
 
+// Open Viewer shell
 function openViewer() {
   emptyState.style.display = 'none';
   viewerContainer.classList.remove('hidden');
@@ -28,6 +29,7 @@ function openViewer() {
   viewerContainer.scrollTop = 0;
 }
 
+// Close document and return to square
 export function closeDocument() {
   if (currentRendererCleanup) {
     currentRendererCleanup();
@@ -40,27 +42,50 @@ export function closeDocument() {
   fileInput.value = '';
 }
 
-// Close button and Escape key handlers
-closeBtn.addEventListener('click', closeDocument);
+// Click square to trigger file dialog
+squareDropzone.addEventListener('click', () => {
+  fileInput.click();
+});
 
+squareDropzone.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    fileInput.click();
+  }
+});
+
+// Interactive dynamic mouse tracking for inner etched highlight
+squareDropzone.addEventListener('mousemove', (e: MouseEvent) => {
+  const rect = squareDropzone.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+  squareDropzone.style.setProperty('--mouse-x', `${x}px`);
+  squareDropzone.style.setProperty('--mouse-y', `${y}px`);
+});
+
+// Keyboard navigation (W / S / Arrow keys / Esc)
 window.addEventListener('keydown', (e: KeyboardEvent) => {
   if (e.key === 'Escape') {
     closeDocument();
     return;
   }
 
-  // Keyboard navigation when document is active
+  // Active document reading navigation
   if (!viewerContainer.classList.contains('hidden')) {
-    if (e.key === 'j' || e.key === 'ArrowDown') {
-      viewerContainer.scrollBy({ top: 120, behavior: 'smooth' });
-    } else if (e.key === 'k' || e.key === 'ArrowUp') {
-      viewerContainer.scrollBy({ top: -120, behavior: 'smooth' });
-    } else if (e.key === ' ' || e.key === 'PageDown') {
+    const key = e.key.toLowerCase();
+
+    if (key === 'w' || e.key === 'ArrowUp') {
       e.preventDefault();
-      viewerContainer.scrollBy({ top: window.innerHeight * 0.8, behavior: 'smooth' });
-    } else if (e.key === 'PageUp') {
+      viewerContainer.scrollBy({ top: -140, behavior: 'smooth' });
+    } else if (key === 's' || e.key === 'ArrowDown') {
       e.preventDefault();
-      viewerContainer.scrollBy({ top: -window.innerHeight * 0.8, behavior: 'smooth' });
+      viewerContainer.scrollBy({ top: 140, behavior: 'smooth' });
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      e.preventDefault();
+      viewerContainer.scrollBy({ top: -window.innerHeight * 0.85, behavior: 'smooth' });
+    } else if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+      e.preventDefault();
+      viewerContainer.scrollBy({ top: window.innerHeight * 0.85, behavior: 'smooth' });
     } else if (e.key === 'Home') {
       viewerContainer.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (e.key === 'End') {
@@ -69,10 +94,18 @@ window.addEventListener('keydown', (e: KeyboardEvent) => {
   }
 });
 
-// Route and display file
+closeBtn.addEventListener('click', closeDocument);
+
+// Open / Process Document (Single Document mode)
 async function handleFile(file: File) {
-  const fileName = file.name.toLowerCase();
+  // Always close previous doc cleanly first
+  if (currentRendererCleanup) {
+    currentRendererCleanup();
+    currentRendererCleanup = null;
+  }
+
   openViewer();
+  const fileName = file.name.toLowerCase();
 
   try {
     if (fileName.endsWith('.pdf')) {
@@ -119,7 +152,7 @@ async function handleFile(file: File) {
       const timeTaken = renderer.render(url);
       showSpeed(timeTaken);
     } else {
-      // Default to high-speed text display
+      // Universal fallback for any text document (txt, json, csv, log, js, ts, py, etc.)
       const { TextRenderer } = await import('./renderers/textRenderer');
       const renderer = new TextRenderer(documentViewport);
       currentRendererCleanup = () => renderer.destroy();
@@ -152,7 +185,7 @@ fileInput.addEventListener('change', (e: Event) => {
   window.addEventListener(eventName, (e) => {
     e.preventDefault();
     e.stopPropagation();
-    dropZone.classList.add('drag-over');
+    squareDropzone.classList.add('drag-over');
   });
 });
 
@@ -160,7 +193,7 @@ fileInput.addEventListener('change', (e: Event) => {
   window.addEventListener(eventName, (e) => {
     e.preventDefault();
     e.stopPropagation();
-    dropZone.classList.remove('drag-over');
+    squareDropzone.classList.remove('drag-over');
   });
 });
 
@@ -168,41 +201,4 @@ window.addEventListener('drop', (e: DragEvent) => {
   if (e.dataTransfer && e.dataTransfer.files.length > 0) {
     handleFile(e.dataTransfer.files[0]);
   }
-});
-
-// Sample Demo Button
-sampleDemoBtn?.addEventListener('click', async () => {
-  openViewer();
-  const { TextRenderer } = await import('./renderers/textRenderer');
-  const renderer = new TextRenderer(documentViewport);
-  currentRendererCleanup = () => renderer.destroy();
-
-  const sampleMarkdown = `
-# Free Word: Lightning Fast Document Display
-
-Welcome to **Free Word** — built for low computer intensity, instant loading, and zero UI clutter.
-
----
-
-### Core Highlights
-* **Zero Bloat**: No runtime framework overhead. Pure vanilla TypeScript and high-performance Web Workers.
-* **Instant Opening**: Micro-chunked dynamic loaders ensure sub-millisecond initial boots.
-* **Memory Virtualization**: Only currently visible pages are kept in DOM/Canvas.
-* **Pure Focus**: Only your document and a minimal Close button.
-
-### Keyboard Shortcuts
-| Key | Action |
-| --- | --- |
-| \`Esc\` | Close current document |
-| \`j\` / \`↓\` | Scroll down |
-| \`k\` / \`↑\` | Scroll up |
-| \`Space\` / \`PgDn\` | Scroll page down |
-| \`PgUp\` | Scroll page up |
-| \`Home\` / \`End\` | Jump to top / bottom |
-
-> *"Simplicity is prerequisite for reliability."* — Edsger W. Dijkstra
-`;
-
-  const timeTaken = await renderer.renderMarkdown(sampleMarkdown);
-  showSpeed(timeTaken);
 });
