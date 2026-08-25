@@ -104,9 +104,15 @@
             </Grid>
         </Border>
 
-        <!-- Main Content Area -->
-        <Border Grid.Row="1" Margin="0" Background="#000000">
-            <wv2:WebView2 Name="WebView" DefaultBackgroundColor="#000000" />
+        <!-- Main Content Area with Native Black Border Dragging Frame -->
+        <Border Grid.Row="1" 
+                x:Name="ContentBorder"
+                Margin="0" 
+                Padding="24"
+                Background="#000000"
+                MouseLeftButtonDown="Window_MouseLeftButtonDown"
+                Cursor="SizeAll">
+            <wv2:WebView2 Name="WebView" DefaultBackgroundColor="#000000" Cursor="Arrow" />
         </Border>
     </Grid>
 </Window>

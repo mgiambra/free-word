@@ -100,8 +100,10 @@ public partial class MainWindow : Window
             string message = e.TryGetWebMessageAsString();
             if (message == "window-expand")
             {
-                // Hide starter brand title in reader mode
+                // Hide starter brand title and remove border padding in reader mode
                 StarterBrandTitle.Visibility = Visibility.Collapsed;
+                ContentBorder.Padding = new Thickness(0);
+                ContentBorder.Cursor = Cursors.Arrow;
 
                 // Authentic portrait paper proportions (Letter/A4 ratio) with thin all-black top bar
                 double targetHeight = Math.Min(SystemParameters.WorkArea.Height - 60, 980);
@@ -114,8 +116,10 @@ public partial class MainWindow : Window
             }
             else if (message == "window-collapse")
             {
-                // Restore starter brand title in starter square mode
+                // Restore starter brand title and native black border drag frame
                 StarterBrandTitle.Visibility = Visibility.Visible;
+                ContentBorder.Padding = new Thickness(24);
+                ContentBorder.Cursor = Cursors.SizeAll;
 
                 // Return to square mode with generous black border frame
                 Width = 280;
@@ -157,6 +161,14 @@ public partial class MainWindow : Window
             BtnMaximize_Click(sender, e);
         }
         else if (e.ButtonState == MouseButtonState.Pressed)
+        {
+            NativeDrag();
+        }
+    }
+
+    private void Window_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ButtonState == MouseButtonState.Pressed)
         {
             NativeDrag();
         }
