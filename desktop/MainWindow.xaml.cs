@@ -117,9 +117,9 @@ public partial class MainWindow : Window
                 // Restore starter brand title in starter square mode
                 StarterBrandTitle.Visibility = Visibility.Visible;
 
-                // Return to perfectly calibrated square mode
-                Width = 258;
-                Height = 286;
+                // Return to square mode with generous black border frame
+                Width = 280;
+                Height = 308;
                 Left = (SystemParameters.WorkArea.Width - Width) / 2;
                 Top = (SystemParameters.WorkArea.Height - Height) / 2;
             }
