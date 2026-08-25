@@ -16,90 +16,111 @@ public partial class MainWindow : Window
     [DllImport("user32.dll")]
     private static extern int SendMessage(IntPtr hWnd, int Msg, int wParam, int lParam);
 
+    [StructLayout(LayoutKind.Sequential)]
+    private struct RECT
+    {
+        public int Left;
+        public int Top;
+        public int Right;
+        public int Bottom;
+    }
+
+    [DllImport("user32.dll")]
+    private static extern bool GetWindowRect(IntPtr hWnd, out RECT lpRect);
+
     private const int WM_NCLBUTTONDOWN = 0xA1;
     private const int HTCAPTION = 0x2;
+    private const int WM_SYSCOMMAND = 0x0112;
+    private const int SC_SIZE = 0xF000;
 
-    private const int WM_NCHITTEST = 0x0084;
-    private const int HTLEFT = 10;
-    private const int HTRIGHT = 11;
-    private const int HTTOP = 12;
-    private const int HTTOPLEFT = 13;
-    private const int HTTOPRIGHT = 14;
-    private const int HTBOTTOM = 15;
-    private const int HTBOTTOMLEFT = 16;
-    private const int HTBOTTOMRIGHT = 17;
+    private enum ResizeDirection
+    {
+        Left = 1,
+        Right = 2,
+        Top = 3,
+        TopLeft = 4,
+        TopRight = 5,
+        Bottom = 6,
+        BottomLeft = 7,
+        BottomRight = 8
+    }
 
     public MainWindow()
     {
         InitializeComponent();
+        WindowStartupLocation = WindowStartupLocation.Manual;
+        Left = (SystemParameters.WorkArea.Width - 280) / 2;
+        Top = (SystemParameters.WorkArea.Height - 308) / 2;
+        _starterLeft = Left;
+        _starterTop = Top;
         Loaded += MainWindow_Loaded;
     }
 
-    protected override void OnSourceInitialized(EventArgs e)
+    private void CaptureStarterPosition()
     {
-        base.OnSourceInitialized(e);
-        var source = PresentationSource.FromVisual(this) as HwndSource;
-        source?.AddHook(WndProc);
-    }
-
-    private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
-    {
-        if (msg == WM_NCHITTEST && WindowState == WindowState.Normal)
+        try
         {
-            int p = lParam.ToInt32();
-            short screenX = (short)(p & 0xFFFF);
-            short screenY = (short)((p >> 16) & 0xFFFF);
-            Point pt = PointFromScreen(new Point(screenX, screenY));
-
-            const double border = 8.0;
-
-            bool isLeft = pt.X <= border;
-            bool isRight = pt.X >= ActualWidth - border;
-            bool isTop = pt.Y <= border;
-            bool isBottom = pt.Y >= ActualHeight - border;
-
-            if (isTop && isLeft)
+            var helper = new WindowInteropHelper(this);
+            if (helper.Handle != IntPtr.Zero && GetWindowRect(helper.Handle, out RECT rect))
             {
-                handled = true;
-                return new IntPtr(HTTOPLEFT);
-            }
-            if (isTop && isRight)
-            {
-                handled = true;
-                return new IntPtr(HTTOPRIGHT);
-            }
-            if (isBottom && isLeft)
-            {
-                handled = true;
-                return new IntPtr(HTBOTTOMLEFT);
-            }
-            if (isBottom && isRight)
-            {
-                handled = true;
-                return new IntPtr(HTBOTTOMRIGHT);
-            }
-            if (isLeft)
-            {
-                handled = true;
-                return new IntPtr(HTLEFT);
-            }
-            if (isRight)
-            {
-                handled = true;
-                return new IntPtr(HTRIGHT);
-            }
-            if (isBottom)
-            {
-                handled = true;
-                return new IntPtr(HTBOTTOM);
-            }
-            if (isTop)
-            {
-                handled = true;
-                return new IntPtr(HTTOP);
+                var source = PresentationSource.FromVisual(this);
+                double dpiX = source?.CompositionTarget?.TransformToDevice.M11 ?? 1.0;
+                double dpiY = source?.CompositionTarget?.TransformToDevice.M22 ?? 1.0;
+                if (dpiX > 0 && dpiY > 0)
+                {
+                    _starterLeft = rect.Left / dpiX;
+                    _starterTop = rect.Top / dpiY;
+                    return;
+                }
             }
         }
-        return IntPtr.Zero;
+        catch { }
+
+        _starterLeft = Left;
+        _starterTop = Top;
+    }
+
+    private void ResizeWindow(ResizeDirection direction)
+    {
+        if (WindowState == WindowState.Normal)
+        {
+            var helper = new WindowInteropHelper(this);
+            ReleaseCapture();
+            SendMessage(helper.Handle, WM_SYSCOMMAND, (int)(SC_SIZE + direction), 0);
+        }
+    }
+
+    private void Resize_Left(object sender, MouseButtonEventArgs e)
+    {
+        if (e.LeftButton == MouseButtonState.Pressed) ResizeWindow(ResizeDirection.Left);
+    }
+    private void Resize_Right(object sender, MouseButtonEventArgs e)
+    {
+        if (e.LeftButton == MouseButtonState.Pressed) ResizeWindow(ResizeDirection.Right);
+    }
+    private void Resize_Top(object sender, MouseButtonEventArgs e)
+    {
+        if (e.LeftButton == MouseButtonState.Pressed) ResizeWindow(ResizeDirection.Top);
+    }
+    private void Resize_Bottom(object sender, MouseButtonEventArgs e)
+    {
+        if (e.LeftButton == MouseButtonState.Pressed) ResizeWindow(ResizeDirection.Bottom);
+    }
+    private void Resize_TopLeft(object sender, MouseButtonEventArgs e)
+    {
+        if (e.LeftButton == MouseButtonState.Pressed) ResizeWindow(ResizeDirection.TopLeft);
+    }
+    private void Resize_TopRight(object sender, MouseButtonEventArgs e)
+    {
+        if (e.LeftButton == MouseButtonState.Pressed) ResizeWindow(ResizeDirection.TopRight);
+    }
+    private void Resize_BottomLeft(object sender, MouseButtonEventArgs e)
+    {
+        if (e.LeftButton == MouseButtonState.Pressed) ResizeWindow(ResizeDirection.BottomLeft);
+    }
+    private void Resize_BottomRight(object sender, MouseButtonEventArgs e)
+    {
+        if (e.LeftButton == MouseButtonState.Pressed) ResizeWindow(ResizeDirection.BottomRight);
     }
 
     private void NativeDrag()
@@ -109,6 +130,10 @@ public partial class MainWindow : Window
             var helper = new WindowInteropHelper(this);
             ReleaseCapture();
             SendMessage(helper.Handle, WM_NCLBUTTONDOWN, HTCAPTION, 0);
+            if (!_isReaderActive && WindowState == WindowState.Normal)
+            {
+                CaptureStarterPosition();
+            }
         }
         catch { }
     }
@@ -146,6 +171,8 @@ public partial class MainWindow : Window
         WebView.CoreWebView2.Settings.IsStatusBarEnabled = false;
         WebView.CoreWebView2.Settings.AreDevToolsEnabled = false;
         WebView.CoreWebView2.Settings.AreDefaultContextMenusEnabled = false;
+        WebView.CoreWebView2.Settings.IsZoomControlEnabled = true;
+        WebView.ZoomFactor = 1.0;
 
         if (!string.IsNullOrEmpty(distPath))
         {
@@ -173,6 +200,17 @@ public partial class MainWindow : Window
     }
 
     private bool _isReaderActive = false;
+    private double _starterLeft = double.NaN;
+    private double _starterTop = double.NaN;
+
+    protected override void OnLocationChanged(EventArgs e)
+    {
+        base.OnLocationChanged(e);
+        if (!_isReaderActive && WindowState == WindowState.Normal)
+        {
+            CaptureStarterPosition();
+        }
+    }
 
     private void CoreWebView2_WebMessageReceived(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
     {
@@ -181,11 +219,18 @@ public partial class MainWindow : Window
             string message = e.TryGetWebMessageAsString();
             if (message == "window-expand")
             {
+                if (!_isReaderActive)
+                {
+                    CaptureStarterPosition();
+                }
                 _isReaderActive = true;
 
-                // Hide starter brand title and remove border padding in reader mode
+                // Set default larger zoom level (120%) for reader view
+                WebView.ZoomFactor = 1.2;
+
+                // Hide starter brand title and set edge padding for full 8-way dragging and resizing
                 StarterBrandTitle.Visibility = Visibility.Collapsed;
-                ContentBorder.Padding = new Thickness(0);
+                ContentBorder.Padding = new Thickness(6, 0, 6, 6);
                 ContentBorder.Cursor = Cursors.Arrow;
 
                 // Authentic portrait paper proportions (Letter/A4 ratio) with thin all-black top bar
@@ -201,16 +246,27 @@ public partial class MainWindow : Window
             {
                 _isReaderActive = false;
 
+                // Reset zoom factor strictly to 1.0 for the starter square
+                WebView.ZoomFactor = 1.0;
+
                 // Restore starter brand title and native black border drag frame
                 StarterBrandTitle.Visibility = Visibility.Visible;
                 ContentBorder.Padding = new Thickness(24);
                 ContentBorder.Cursor = Cursors.SizeAll;
 
-                // Return to square mode with generous black border frame
+                // Return to square mode and restore exact user-dragged position on both X and Y axes
                 Width = 280;
                 Height = 308;
-                Left = (SystemParameters.WorkArea.Width - Width) / 2;
-                Top = (SystemParameters.WorkArea.Height - Height) / 2;
+                if (!double.IsNaN(_starterLeft) && !double.IsNaN(_starterTop))
+                {
+                    Left = _starterLeft;
+                    Top = _starterTop;
+                }
+                else
+                {
+                    Left = (SystemParameters.WorkArea.Width - Width) / 2;
+                    Top = (SystemParameters.WorkArea.Height - Height) / 2;
+                }
             }
             else if (message == "drag-move")
             {

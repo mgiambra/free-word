@@ -3,6 +3,8 @@ dist/
 *.WebView2/
 desktop/bin/
 desktop/obj/
+desktop/publish/
+publish/
 bin/
 obj/
 *.user

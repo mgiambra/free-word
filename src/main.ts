@@ -69,6 +69,13 @@ emptyState.addEventListener('mousedown', (e: MouseEvent) => {
   }
 });
 
+// Background dragging handler for Reader Window
+viewerContainer.addEventListener('mousedown', (e: MouseEvent) => {
+  if (e.target === viewerContainer || e.target === documentViewport) {
+    window.chrome?.webview?.postMessage('drag-move');
+  }
+});
+
 // Click square to trigger file dialog
 squareDropzone.addEventListener('click', () => {
   fileInput.click();
@@ -168,6 +175,31 @@ window.addEventListener('keydown', (e: KeyboardEvent) => {
   }
 });
 
+// Pre-warmed module references for instant 0.00ms dispatch
+let pdfModule: typeof import('./renderers/pdfRenderer') | null = null;
+let docxModule: typeof import('./renderers/docxRenderer') | null = null;
+let textModule: typeof import('./renderers/textRenderer') | null = null;
+let imageModule: typeof import('./renderers/imageRenderer') | null = null;
+
+function prewarmRenderers() {
+  const idle = (window as any).requestIdleCallback || ((cb: () => void) => setTimeout(cb, 50));
+  idle(async () => {
+    try {
+      const [t, d, p, img] = await Promise.all([
+        import('./renderers/textRenderer'),
+        import('./renderers/docxRenderer'),
+        import('./renderers/pdfRenderer'),
+        import('./renderers/imageRenderer')
+      ]);
+      textModule = t;
+      docxModule = d;
+      pdfModule = p;
+      imageModule = img;
+    } catch { }
+  });
+}
+prewarmRenderers();
+
 // Open / Process Document (Single Document mode)
 async function handleFile(file: File) {
   // Always close previous doc cleanly first
@@ -181,7 +213,7 @@ async function handleFile(file: File) {
 
   try {
     if (fileName.endsWith('.pdf')) {
-      const { PdfRenderer } = await import('./renderers/pdfRenderer');
+      const { PdfRenderer } = pdfModule || await import('./renderers/pdfRenderer');
       const renderer = new PdfRenderer(documentViewport);
       currentRendererCleanup = () => renderer.destroy();
 
@@ -189,7 +221,7 @@ async function handleFile(file: File) {
       const timeTaken = await renderer.render(arrayBuffer);
       showSpeed(timeTaken);
     } else if (fileName.endsWith('.docx') || fileName.endsWith('.doc')) {
-      const { DocxRenderer } = await import('./renderers/docxRenderer');
+      const { DocxRenderer } = docxModule || await import('./renderers/docxRenderer');
       const renderer = new DocxRenderer(documentViewport);
       currentRendererCleanup = () => renderer.destroy();
 
@@ -197,7 +229,7 @@ async function handleFile(file: File) {
       const timeTaken = await renderer.render(arrayBuffer);
       showSpeed(timeTaken);
     } else if (fileName.endsWith('.md') || fileName.endsWith('.markdown')) {
-      const { TextRenderer } = await import('./renderers/textRenderer');
+      const { TextRenderer } = textModule || await import('./renderers/textRenderer');
       const renderer = new TextRenderer(documentViewport);
       currentRendererCleanup = () => renderer.destroy();
 
@@ -205,7 +237,7 @@ async function handleFile(file: File) {
       const timeTaken = await renderer.renderMarkdown(text);
       showSpeed(timeTaken);
     } else if (fileName.endsWith('.html') || fileName.endsWith('.htm')) {
-      const { TextRenderer } = await import('./renderers/textRenderer');
+      const { TextRenderer } = textModule || await import('./renderers/textRenderer');
       const renderer = new TextRenderer(documentViewport);
       currentRendererCleanup = () => renderer.destroy();
 
@@ -213,7 +245,7 @@ async function handleFile(file: File) {
       const timeTaken = renderer.renderHtml(html);
       showSpeed(timeTaken);
     } else if (/\.(png|jpe?g|webp|gif|svg|bmp)$/i.test(fileName)) {
-      const { ImageRenderer } = await import('./renderers/imageRenderer');
+      const { ImageRenderer } = imageModule || await import('./renderers/imageRenderer');
       const renderer = new ImageRenderer(documentViewport);
       const url = URL.createObjectURL(file);
       currentRendererCleanup = () => {
@@ -224,8 +256,8 @@ async function handleFile(file: File) {
       const timeTaken = renderer.render(url);
       showSpeed(timeTaken);
     } else {
-      // Universal fallback for any text document (txt, json, csv, log, js, ts, py, etc.)
-      const { TextRenderer } = await import('./renderers/textRenderer');
+      // Universal fast-path fallback for any text document (txt, json, csv, log, js, ts, py, etc.)
+      const { TextRenderer } = textModule || await import('./renderers/textRenderer');
       const renderer = new TextRenderer(documentViewport);
       currentRendererCleanup = () => renderer.destroy();
 
