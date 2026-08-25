@@ -111,9 +111,9 @@ public partial class MainWindow : Window
             }
             else if (message == "window-collapse")
             {
-                // Return to compact square mode
-                Width = 280;
-                Height = 280;
+                // Return to perfectly calibrated square mode
+                Width = 258;
+                Height = 286;
                 Left = (SystemParameters.WorkArea.Width - Width) / 2;
                 Top = (SystemParameters.WorkArea.Height - Height) / 2;
             }
