@@ -7,6 +7,7 @@
     "build": "tsc && vite build"
   },
   "dependencies": {
+    "jszip": "^3.10.1",
     "mammoth": "^1.9.0",
     "marked": "^15.0.7",
     "pdfjs-dist": "^4.10.38"

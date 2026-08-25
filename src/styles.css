@@ -316,12 +316,37 @@ html, body {
   margin-bottom: 40px;
 }
 
-.docx-page-break {
-  width: 100%;
-  height: 1px;
-  background: #e5e7eb;
-  margin: 28px 0;
-  border: none;
+/* Thin Visible Page Break for DOCX */
+.docx-page-divider {
+  position: relative;
+  width: calc(100% + 40px);
+  margin: 36px -20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.docx-page-divider-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  border-top: 1px dashed #cbd5e1;
+}
+
+.docx-page-divider-label {
+  position: relative;
+  background: #ffffff;
+  padding: 2px 14px;
+  font-size: 10.5px;
+  color: #94a3b8;
+  letter-spacing: 0.08em;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  text-transform: uppercase;
+  font-weight: 600;
+  user-select: none;
 }
 
 .text-document-view h1, .text-document-view h2, .text-document-view h3 {

@@ -1,4 +1,5 @@
 import * as mammoth from 'mammoth';
+import JSZip from 'jszip';
 
 export class DocxRenderer {
   private container: HTMLElement;
@@ -11,43 +12,55 @@ export class DocxRenderer {
     const startTime = performance.now();
     this.container.innerHTML = '';
 
-    const options = {
-      styleMap: [
-        "p[style-name='page break'] => div.docx-page-break",
-        "p[style-name='Page Break'] => div.docx-page-break",
-        "r[style-name='page break'] => div.docx-page-break",
-        "r[style-name='Page Break'] => div.docx-page-break"
-      ]
-    };
+    let bufferToRender = arrayBuffer;
 
-    const result = await mammoth.convertToHtml({ arrayBuffer }, options);
-    const htmlContent = result.value;
+    try {
+      // Preprocess DOCX XML to preserve Word page breaks and rendered page breaks
+      const zip = await JSZip.loadAsync(arrayBuffer);
+      const documentXmlFile = zip.file('word/document.xml');
 
-    // Check for explicit page break tags or <hr> delimiters
-    const pageBreakRegex = /<div class="docx-page-break"><\/div>|<hr\s*\/?>/i;
+      if (documentXmlFile) {
+        let xmlContent = await documentXmlFile.async('string');
 
-    if (pageBreakRegex.test(htmlContent)) {
-      const pageSections = htmlContent.split(pageBreakRegex);
-      const fragment = document.createDocumentFragment();
+        // Match hard page breaks (<w:br w:type="page"/>) and rendered page breaks (<w:lastRenderedPageBreak/>)
+        const pageBreakPattern = /<w:br\b[^>]*w:type="page"[^>]*\/?>|<w:lastRenderedPageBreak\b[^>]*\/?>/gi;
 
-      pageSections.forEach((sectionHtml) => {
-        const trimmed = sectionHtml.trim();
-        if (trimmed.length > 0) {
-          const pageView = document.createElement('div');
-          pageView.className = 'text-document-view docx-page';
-          pageView.innerHTML = trimmed;
-          fragment.appendChild(pageView);
+        if (pageBreakPattern.test(xmlContent)) {
+          xmlContent = xmlContent.replace(
+            pageBreakPattern,
+            '<w:r><w:t>{{__FREEWORD_PAGE_BREAK__}}</w:t></w:r>'
+          );
+
+          zip.file('word/document.xml', xmlContent);
+          bufferToRender = await zip.generateAsync({ type: 'arraybuffer' });
         }
-      });
-
-      this.container.appendChild(fragment);
-    } else {
-      const docView = document.createElement('div');
-      docView.className = 'text-document-view docx-page';
-      docView.innerHTML = htmlContent;
-      this.container.appendChild(docView);
+      }
+    } catch {
+      // Fallback to original buffer if zip modification fails
+      bufferToRender = arrayBuffer;
     }
 
+    const result = await mammoth.convertToHtml({ arrayBuffer: bufferToRender });
+    let htmlContent = result.value;
+
+    const pageDividerHtml = `
+      <div class="docx-page-divider">
+        <div class="docx-page-divider-line"></div>
+        <span class="docx-page-divider-label">Page Break</span>
+      </div>
+    `;
+
+    // Replace page break tokens with thin visible page break line
+    htmlContent = htmlContent.replace(
+      /<p>\s*{{__FREEWORD_PAGE_BREAK__}}\s*<\/p>|{{__FREEWORD_PAGE_BREAK__}}/g,
+      pageDividerHtml
+    );
+
+    const docView = document.createElement('div');
+    docView.className = 'text-document-view docx-body';
+    docView.innerHTML = htmlContent;
+
+    this.container.appendChild(docView);
     return performance.now() - startTime;
   }
 
